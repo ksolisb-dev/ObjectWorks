@@ -5,7 +5,6 @@ import objectworks.modelo.dao.DAOFactory;
 import objectworks.modelo.dao.HabitacionDAO;
 import objectworks.modelo.dao.HotelDAO;
 import objectworks.modelo.dao.ReservaDAO;
-import objectworks.modelo.dao.mysql.MySQLHabitacionDAO;
 import objectworks.modelo.util.JPAUtil;
 
 /**
@@ -30,7 +29,7 @@ public class JPADAOFactory extends DAOFactory {
 
     @Override
     public HabitacionDAO getHabitacionDAO() {
-        return new MySQLHabitacionDAO();     // Parte 3: cambiar por new JPAHabitacionDAO()
+        return new JPAHabitacionDAO(); // Hecho!!! Arreglado
     }
 
     @Override
