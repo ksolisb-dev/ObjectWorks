@@ -231,25 +231,30 @@ public class JPAHabitacionDAO implements HabitacionDAO {
 
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            String jpql = "SELECT h FROM Habitacion h " +
-                    "WHERE (:idHotel IS NULL OR h.id_hotel = :idHotel) " +
-                    "AND NOT EXISTS (" +
-                    "  SELECT rh FROM Reserva r JOIN r.habitaciones rh " +
-                    "  WHERE rh = h " +
-                    "  AND r.estado <> objectworks.modelo.enums.EstadoReserva.CANCELADA " +
-                    "  AND r.fechaEntrada < :salida " +
-                    "  AND r.fechaSalida > :entrada " +
-                    "  AND (:idReservaIgnorada IS NULL OR r.id <> :idReservaIgnorada)" +
-                    ") " +
-                    "ORDER BY h.numero";
+            StringBuilder jpql = new StringBuilder(
+                    "SELECT h FROM Habitacion h WHERE 1=1 ");
+            if (idHotel != null) {
+                jpql.append("AND h.id_hotel = :idHotel ");
+            }
+            jpql.append("AND NOT EXISTS (SELECT rh FROM Reserva r JOIN r.habitaciones rh " +
+                    "WHERE rh = h AND r.estado <> 'CANCELADA' " +
+                    "AND r.fechaEntrada < :salida AND r.fechaSalida > :entrada ");
+            if (idReservaIgnorada != null) {
+                jpql.append("AND r.id <> :idReservaIgnorada ");
+            }
+            jpql.append(") ORDER BY h.numero");
 
-            List<Habitacion> resultado = em.createQuery(jpql, Habitacion.class)
-                    .setParameter("idHotel", idHotel)
+            var query = em.createQuery(jpql.toString(), Habitacion.class)
                     .setParameter("salida", salida)
-                    .setParameter("entrada", entrada)
-                    .setParameter("idReservaIgnorada", idReservaIgnorada)
-                    .getResultList();
-            return new Lista<>(resultado);
+                    .setParameter("entrada", entrada);
+            if (idHotel != null) {
+                query.setParameter("idHotel", idHotel);
+            }
+            if (idReservaIgnorada != null) {
+                query.setParameter("idReservaIgnorada", idReservaIgnorada);
+            }
+
+            return new Lista<>(query.getResultList());
         } catch (RuntimeException e) {
             throw new DAOException("Error al buscar habitaciones disponibles", e);
         } finally {
