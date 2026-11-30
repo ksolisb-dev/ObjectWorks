@@ -23,7 +23,7 @@
             <!-- La URL, el usuario y la contrasena los pone JPAUtil leyendo db.properties -->
 
             <!--Mostrar el SQL que genera Hibernate en la consola y que resulta útil para realizar depuraciones-->
-            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.show_sql" value="false"/>
             <property name="hibernate.format_sql" value="true"/>
 
             <!--Las tablas las crea sql/objectworks_bd.sql: Hibernate no debe crear ni modificar

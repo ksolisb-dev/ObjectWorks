@@ -2,24 +2,29 @@ package objectworks.controlador;
 
 import objectworks.modelo.Lista;
 import objectworks.modelo.Reserva;
+import objectworks.modelo.dao.ClienteDAO;
 import objectworks.modelo.dao.DAOFactory;
 import objectworks.modelo.dao.HotelDAO;
 import objectworks.modelo.dao.ReservaDAO;
 import objectworks.modelo.enums.EstadoReserva;
+import objectworks.modelo.exceptions.ClienteNoEncontradoException;
 import objectworks.modelo.exceptions.DAOException;
 import objectworks.modelo.exceptions.DatoObligatorioException;
 import objectworks.modelo.exceptions.HotelNoEncontradoException;
 
 import java.time.LocalDate;
+import java.util.Locale;
 
 public class ConsultasController {
 
     private final ReservaDAO reservaDAO;
     private final HotelDAO hotelDAO;
+    private final ClienteDAO clienteDAO;
 
     public ConsultasController(DAOFactory factory) {
         this.reservaDAO = factory.getReservaDAO();
         this.hotelDAO = factory.getHotelDAO();
+        this.clienteDAO = factory.getClienteDAO();
     }
 
     public Lista<Reserva> listarTodasLasReservas() throws DAOException {
@@ -27,17 +32,20 @@ public class ConsultasController {
     }
 
     public Lista<Reserva> buscarReservasPorCliente(String dni)
-            throws DatoObligatorioException, DAOException {
+            throws DatoObligatorioException, ClienteNoEncontradoException, DAOException {
         if (dni == null || dni.trim().isEmpty()) {
             throw new DatoObligatorioException("El DNI del cliente es obligatorio");
         }
-        String dniNormalizado = dni.trim().toUpperCase();
+        String dniNormalizado = dni.trim().toUpperCase(Locale.ROOT);
 
+        if (clienteDAO.buscarPorDni(dniNormalizado) == null) {
+            throw new ClienteNoEncontradoException("No existe ningun cliente con DNI " + dniNormalizado);
+        }
         return reservaDAO.buscarPorDni(dniNormalizado);
     }
 
     public Lista<Reserva> buscarReservasPorHotel(int hotelId) throws HotelNoEncontradoException, DAOException {
-        if (hotelDAO.buscarPorId(hotelId) == null) {
+        if (hotelId <= 0 || hotelDAO.buscarPorId(hotelId) == null) {
             throw new HotelNoEncontradoException("No existe el hotel con ID " + hotelId);
         }
         return reservaDAO.listarPorHotel(hotelId);

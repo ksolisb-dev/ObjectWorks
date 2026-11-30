@@ -35,8 +35,26 @@ public class JPAReservaDAO implements ReservaDAO{
     private static final String JPQL_POR_ID =
             JPQL_BASE + "WHERE r.id = :id";
 
+    // Orden comun de todos los listados: primero las reservas con la entrada mas reciente
+    private static final String ORDEN = " ORDER BY r.fechaEntrada DESC, r.id";
+
     private static final String JPQL_LISTAR =
-            JPQL_BASE + "ORDER BY r.fechaEntrada DESC, r.id";
+            JPQL_BASE + ORDEN;
+
+    private static final String JPQL_POR_DNI =
+            JPQL_BASE + "WHERE r.cliente.dni = :dni" + ORDEN;
+
+    private static final String JPQL_POR_HOTEL =
+            JPQL_BASE + "WHERE r.hotel.id = :idHotel" + ORDEN;
+
+    private static final String JPQL_POR_ESTADO =
+            JPQL_BASE + "WHERE r.estado = :estado" + ORDEN;
+
+    private static final String JPQL_POR_FECHA_ENTRADA =
+            JPQL_BASE + "WHERE r.fechaEntrada = :fecha" + ORDEN;
+
+    private static final String JPQL_POR_FECHA_SALIDA =
+            JPQL_BASE + "WHERE r.fechaSalida = :fecha" + ORDEN;
 
     // Consulta para comprobar si existen conflictos en la reserva
     private static final String JPQL_CONFLICTOS =
@@ -514,10 +532,7 @@ public class JPAReservaDAO implements ReservaDAO{
         String dniNormalizado =
                 dni.trim().toUpperCase(Locale.ROOT);
 
-        return listarFiltradas(
-                "r.cliente.dni = :valor",
-                dniNormalizado
-        );
+        return listarFiltradas(JPQL_POR_DNI, "dni", dniNormalizado);
     }
 
     /**
@@ -536,10 +551,7 @@ public class JPAReservaDAO implements ReservaDAO{
             );
         }
 
-        return listarFiltradas(
-                "r.hotel.id = :valor",
-                idHotel
-        );
+        return listarFiltradas(JPQL_POR_HOTEL, "idHotel", idHotel);
     }
 
     /**
@@ -558,10 +570,7 @@ public class JPAReservaDAO implements ReservaDAO{
             );
         }
 
-        return listarFiltradas(
-                "r.estado = :valor",
-                estado
-        );
+        return listarFiltradas(JPQL_POR_ESTADO, "estado", estado);
     }
 
     /**
@@ -580,10 +589,7 @@ public class JPAReservaDAO implements ReservaDAO{
             );
         }
 
-        return listarFiltradas(
-                "r.fechaEntrada = :valor",
-                fecha
-        );
+        return listarFiltradas(JPQL_POR_FECHA_ENTRADA, "fecha", fecha);
     }
 
     /**
@@ -602,10 +608,7 @@ public class JPAReservaDAO implements ReservaDAO{
             );
         }
 
-        return listarFiltradas(
-                "r.fechaSalida = :valor",
-                fecha
-        );
+        return listarFiltradas(JPQL_POR_FECHA_SALIDA, "fecha", fecha);
     }
 
     // METOD0S AUXILIARES
@@ -696,25 +699,22 @@ public class JPAReservaDAO implements ReservaDAO{
 
     /**
      * Metodo auxiliar para filtrar las reservas con filtro.
-     * @param condicion
-     * @param valor asigna los datos introducidos por el usuario
+     * @param jpql consulta JPQL completa (una de las constantes JPQL_POR_...)
+     * @param parametro nombre del parametro de la consulta, sin los dos puntos
+     * @param valor dato introducido por el usuario
      * @return Lista de las reservas según la condición indicada
      * @throws DAOException
      */
-    private Lista<Reserva> listarFiltradas(String condicion, Object valor) throws DAOException {
+    private Lista<Reserva> listarFiltradas(String jpql, String parametro, Object valor) throws DAOException {
 
         EntityManager em = null;
 
         try {
             em = JPAUtil.getEntityManager();
 
-            String jpql = JPQL_BASE
-                    + "WHERE " + condicion
-                    + " ORDER BY r.fechaEntrada DESC, r.id";
-
             List<Reserva> resultado = em
                     .createQuery(jpql, Reserva.class)
-                    .setParameter("valor", valor)
+                    .setParameter(parametro, valor)
                     .getResultList();
 
             return new Lista<>(resultado);
