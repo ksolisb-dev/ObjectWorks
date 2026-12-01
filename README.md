@@ -25,3 +25,12 @@ controlador/ClienteController      Un controlador por gestión
 3. Crea `XxxDAO extends DAO<Xxx, Integer>` en `modelo/dao` y `MySQLXxxDAO` en `modelo/dao/mysql` (copia el patrón de `MySQLClienteDAO`).
 4. Añade `getXxxDAO()` en `DAOFactory` (abstracto) y en `MySQLDAOFactory`.
 5. Crea `XxxController` y pásaselo a tu vista desde `Main` / `VistaPrincipal`, quitando tu parte del `Controlador` antiguo.
+
+## Tests (JUnit 5)
+Los tests están en `src/objectworks/modelo/tests` (paquete `objectworks.modelo.tests`).
+
+- `ReservaTest`, `DisponibilidadTest`: pruebas unitarias del modelo.
+- `JPAReservaTest`: consultas de reservas con JPA contra la BD de `db.properties`. Solo leen, no modifican datos.
+  Necesitan MySQL arrancado; si no hay conexión, salen como *omitidas*.
+
+Se ejecutan desde IntelliJ (clic derecho sobre la carpeta `tests` > *Run*) o con `mvn test`.
