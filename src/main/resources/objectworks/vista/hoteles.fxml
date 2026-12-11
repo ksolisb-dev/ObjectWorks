@@ -1,8 +1,76 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="objectworks.vista.fx.HotelesVista" spacing="8" alignment="CENTER">
-    <Label text="Hoteles (pendiente)"/>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="objectworks.vista.fx.HotelesVista" spacing="8">
+    <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+
+    <!-- 1. Buscar hoteles -->
+    <HBox spacing="8">
+        <TextField fx:id="txtBuscarCiudad" promptText="Ciudad"/>
+        <Button text="Buscar por ciudad" onAction="#buscarPorCiudad"/>
+        <Button text="Listar todos" onAction="#listar"/>
+    </HBox>
+
+    <!-- 2. Tabla con los hoteles -->
+    <TableView fx:id="tablaHoteles" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colId" text="ID" prefWidth="40"/>
+            <TableColumn fx:id="colNombre" text="Nombre" prefWidth="170"/>
+            <TableColumn fx:id="colCiudad" text="Ciudad" prefWidth="100"/>
+            <TableColumn fx:id="colDireccion" text="Dirección" prefWidth="170"/>
+            <TableColumn fx:id="colEstrellas" text="Estrellas" prefWidth="65"/>
+            <TableColumn fx:id="colTelefono" text="Teléfono" prefWidth="100"/>
+        </columns>
+    </TableView>
+
+    <!-- 3. Abajo: formulario a la izquierda y habitaciones a la derecha -->
+    <HBox spacing="16">
+
+        <!-- 3a. Formulario y botones -->
+        <VBox spacing="8">
+            <GridPane hgap="8" vgap="6">
+                <Label text="Nombre" GridPane.rowIndex="0"/>
+                <TextField fx:id="txtNombre" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Ciudad" GridPane.rowIndex="1"/>
+                <TextField fx:id="txtCiudad" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Dirección" GridPane.rowIndex="2"/>
+                <TextField fx:id="txtDireccion" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Estrellas" GridPane.rowIndex="3"/>
+                <Spinner fx:id="spEstrellas" min="1" max="5" initialValue="3" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label text="Teléfono" GridPane.rowIndex="4"/>
+                <TextField fx:id="txtTelefono" promptText="Opcional" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            </GridPane>
+
+            <HBox spacing="8">
+                <Button text="Añadir" onAction="#anadir"/>
+                <Button text="Modificar" onAction="#modificar"/>
+                <Button text="Eliminar" onAction="#eliminar"/>
+                <Button text="Limpiar" onAction="#limpiar"/>
+            </HBox>
+        </VBox>
+
+        <!-- 3b. Habitaciones del hotel elegido (relación Hotel 1:N Habitación) -->
+        <VBox spacing="6" HBox.hgrow="ALWAYS">
+            <HBox spacing="8">
+                <Label text="Habitaciones del hotel seleccionado"/>
+                <Button text="Ver habitaciones" onAction="#verHabitaciones"/>
+            </HBox>
+            <ListView fx:id="listaHabitaciones" prefHeight="150" VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </HBox>
+
+    <!-- 4. Mensajes para el usuario (éxito o error) -->
+    <Label fx:id="lblMensaje" wrapText="true"/>
 </VBox>
