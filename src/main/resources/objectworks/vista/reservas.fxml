@@ -1,8 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="objectworks.vista.fx.ReservasVista" spacing="8" alignment="CENTER">
-    <Label text="Reservas (pendiente)"/>
+    <Label text="Gestión de reservas"/>
+
+    <TabPane fx:id="pestanas" tabClosingPolicy="UNAVAILABLE"
+             VBox.vgrow="ALWAYS">
+
+        <tabs>
+            <Tab fx:id="tabListado" text="Listado">
+                <content>
+                    <VBox spacing="10">
+                        <Button text="Actualizar" onAction="#listarReservas"/>
+
+                        <TableView fx:id="tablaReservas" prefHeight="350" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                                <TableColumn fx:id="colCliente" text="DNI cliente" prefWidth="110"/>
+                                <TableColumn fx:id="colHotel" text="Hotel" prefWidth="140"/>
+                                <TableColumn fx:id="colEntrada" text="Entrada" prefWidth="100"/>
+                                <TableColumn fx:id="colSalida" text="Salida" prefWidth="100"/>
+                                <TableColumn fx:id="colPersonas" text="Personas" prefWidth="75"/>
+                                <TableColumn fx:id="colImporte" text="Importe" prefWidth="90"/>
+                                <TableColumn fx:id="colEstado" text="Estado" prefWidth="115"/>
+                            </columns>
+                        </TableView>
+
+                        <Label fx:id="lblMensaje" wrapText="true"/>
+                    </VBox>
+                </content>
+            </Tab>
+
+            <Tab fx:id="tabFormulario" text="Formulario">
+                <content>
+                    <!-- Aquí irá el formulario del siguiente bloque. -->
+                </content>
+            </Tab>
+        </tabs>
+
+    </TabPane>
+
 </VBox>
