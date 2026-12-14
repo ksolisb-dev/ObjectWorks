@@ -6,6 +6,7 @@ import objectworks.controlador.ReservaController;
 import objectworks.controlador.HotelController;
 
 import java.time.LocalDate;
+import java.util.Locale;
 
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -17,6 +18,9 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.util.StringConverter;
 
 import objectworks.modelo.Habitacion;
@@ -66,6 +70,10 @@ public class ReservasVista {
     @FXML private TableColumn<Habitacion, Double> colHabPrecio;
 
     @FXML private Label lblFormulario;
+
+    // Crear reserva
+
+    @FXML private Button btnCrear;
 
 
     // ===== CONSTRUCTOR =====
@@ -248,6 +256,149 @@ public class ReservasVista {
         }
     }
 
+    @FXML
+    /**
+     * Crea una reserva
+     */
+    private void crearReserva() {
+        btnCrear.setDisable(true);
+
+        try {
+            // Recoge los valores del formulario.
+            String dni = txtDni.getText().trim().toUpperCase(Locale.ROOT);
+            Hotel hotel = cmbHotel.getValue();
+            LocalDate entrada = dpEntrada.getValue();
+            LocalDate salida = dpSalida.getValue();
+
+            // Comprueba los campos obligatorios.
+            if (dni.isEmpty()) {
+                lblFormulario.setText("Introduce el DNI del cliente.");
+                return;
+            }
+
+            if (hotel == null) {
+                lblFormulario.setText("Selecciona un hotel.");
+                return;
+            }
+
+            if (entrada == null || salida == null) {
+                lblFormulario.setText("Indica las fechas de entrada y salida.");
+                return;
+            }
+
+            if (!salida.isAfter(entrada)) {
+                lblFormulario.setText(
+                        "La salida debe ser posterior a la entrada."
+                );
+                return;
+            }
+
+            int personas = Integer.parseInt(txtPersonas.getText().trim());
+
+            if (personas <= 0) {
+                lblFormulario.setText(
+                        "El número de personas debe ser mayor que cero."
+                );
+                return;
+            }
+
+            // Copia las habitaciones seleccionadas a nuestra Lista.
+            Lista<Habitacion> seleccionadas = new Lista<>();
+            long capacidadTotal = 0;
+            StringBuilder numerosHabitaciones = new StringBuilder();
+
+            for (Habitacion habitacion
+                    : tablaDisponibles.getSelectionModel().getSelectedItems()) {
+
+                seleccionadas.add(habitacion);
+                capacidadTotal += habitacion.getCapacidad();
+
+                if (numerosHabitaciones.length() > 0) {
+                    numerosHabitaciones.append(", ");
+                }
+
+                numerosHabitaciones.append(habitacion.getNumero());
+            }
+
+            if (seleccionadas.isEmpty()) {
+                lblFormulario.setText(
+                        "Busca disponibilidad y selecciona al menos una habitación."
+                );
+                return;
+            }
+
+            if (personas > capacidadTotal) {
+                lblFormulario.setText(
+                        "Las habitaciones seleccionadas admiten un máximo de "
+                                + capacidadTotal + " personas."
+                );
+                return;
+            }
+
+            // Comprueba que el cliente existe.
+            String datosCliente = clienteController.verCliente(dni);
+
+            // Muestra el resumen y solicita confirmación.
+            Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+            confirmacion.initOwner(tablaDisponibles.getScene().getWindow());
+            confirmacion.setTitle("Crear reserva");
+            confirmacion.setHeaderText("Confirma los datos de la reserva");
+
+            confirmacion.setContentText(
+                    "Cliente: " + datosCliente
+                            + "\nHotel: " + hotel.getNombre()
+                            + "\nEntrada: " + entrada
+                            + "\nSalida: " + salida
+                            + "\nPersonas: " + personas
+                            + "\nHabitaciones: " + numerosHabitaciones
+            );
+
+            ButtonType respuesta =
+                    confirmacion.showAndWait().orElse(ButtonType.CANCEL);
+
+            if (respuesta != ButtonType.OK) {
+                lblFormulario.setText(
+                        "Creación descartada. Puedes revisar el formulario."
+                );
+                return;
+            }
+
+            // Reutiliza la operación de creación de la P4.
+            Reserva creada = reservaController.crearReserva(
+                    dni,
+                    hotel.getId(),
+                    entrada,
+                    salida,
+                    personas,
+                    seleccionadas
+            );
+
+            // Prepara otra creación y actualiza el listado.
+            limpiarFormulario();
+            listarReservas();
+
+            lblFormulario.setText(String.format(
+                    Locale.forLanguageTag("es-ES"),
+                    "Reserva %d creada correctamente. Importe: %.2f",
+                    creada.getId(),
+                    creada.getImporte()
+            ));
+
+        } catch (NumberFormatException e) {
+            lblFormulario.setText(
+                    "Introduce un número entero válido en Personas."
+            );
+
+        } catch (Exception e) {
+            lblFormulario.setText(
+                    "No se ha completado la creación: " + e.getMessage()
+            );
+
+        } finally {
+            btnCrear.setDisable(false);
+        }
+    }
+
 
     // ===== METOD0S AUXILIARES =====
 
@@ -281,5 +432,23 @@ public class ReservasVista {
         lblFormulario.setText(
                 "Busca disponibilidad para el hotel y las fechas seleccionadas."
         );
+    }
+
+    @FXML
+    /**
+     * Limpia el formulario existente
+     */
+    private void limpiarFormulario() {
+        txtDni.clear();
+        txtPersonas.clear();
+
+        cmbHotel.setValue(null);
+        dpEntrada.setValue(null);
+        dpSalida.setValue(null);
+
+        tablaDisponibles.getSelectionModel().clearSelection();
+        tablaDisponibles.getItems().clear();
+
+        lblFormulario.setText("");
     }
 }

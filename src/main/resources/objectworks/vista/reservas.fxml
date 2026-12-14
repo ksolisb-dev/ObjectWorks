@@ -97,6 +97,15 @@
                             </columns>
                         </TableView>
 
+                        <HBox spacing="10">
+                            <Button fx:id="btnCrear"
+                                    text="Crear reserva"
+                                    onAction="#crearReserva"/>
+
+                            <Button text="Limpiar formulario"
+                                    onAction="#limpiarFormulario"/>
+                        </HBox>
+
                         <Label fx:id="lblFormulario" wrapText="true"/>
                     </VBox>
                 </content>
