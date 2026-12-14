@@ -21,6 +21,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.util.StringConverter;
 
 import objectworks.modelo.Habitacion;
@@ -74,6 +76,13 @@ public class ReservasVista {
     // Crear reserva
 
     @FXML private Button btnCrear;
+
+    // Modificar reserva
+
+    private Integer idReservaEdicion = null;
+
+    @FXML private TabPane pestanas;
+    @FXML private Tab tabFormulario;
 
 
     // ===== CONSTRUCTOR =====
@@ -235,7 +244,10 @@ public class ReservasVista {
         try {
             Lista<Habitacion> disponibles =
                     habitacionController.buscarDisponiblesPorHotel(
-                            hotel.getId(), entrada, salida
+                            hotel.getId(),
+                            entrada,
+                            salida,
+                            idReservaEdicion
                     );
 
             tablaDisponibles.getItems().setAll(
@@ -258,9 +270,11 @@ public class ReservasVista {
 
     @FXML
     /**
-     * Crea una reserva
+     * Guarda una reserva
      */
-    private void crearReserva() {
+    private void guardarReserva() {
+        boolean modificando = idReservaEdicion != null;
+
         btnCrear.setDisable(true);
 
         try {
@@ -341,8 +355,16 @@ public class ReservasVista {
             // Muestra el resumen y solicita confirmación.
             Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
             confirmacion.initOwner(tablaDisponibles.getScene().getWindow());
-            confirmacion.setTitle("Crear reserva");
-            confirmacion.setHeaderText("Confirma los datos de la reserva");
+            confirmacion.setTitle(
+                    modificando ? "Modificar reserva" : "Crear reserva"
+            );
+
+            confirmacion.setHeaderText(
+                    modificando
+                            ? "Confirma los cambios de la reserva "
+                            + idReservaEdicion
+                            : "Confirma los datos de la reserva"
+            );
 
             confirmacion.setContentText(
                     "Cliente: " + datosCliente
@@ -358,30 +380,43 @@ public class ReservasVista {
 
             if (respuesta != ButtonType.OK) {
                 lblFormulario.setText(
-                        "Creación descartada. Puedes revisar el formulario."
+                        "Operación descartada. Puedes revisar el formulario."
                 );
                 return;
             }
 
-            // Reutiliza la operación de creación de la P4.
-            Reserva creada = reservaController.crearReserva(
-                    dni,
-                    hotel.getId(),
-                    entrada,
-                    salida,
-                    personas,
-                    seleccionadas
-            );
+            // Reutiliza la operación de creación de la P4 adaptada para cuando se este modificando la reserva.
+            Reserva guardada;
 
-            // Prepara otra creación y actualiza el listado.
+            if (modificando) {
+                guardada = reservaController.modificarReserva(
+                        idReservaEdicion,
+                        entrada,
+                        salida,
+                        personas,
+                        seleccionadas
+                );
+
+            } else {
+                guardada = reservaController.crearReserva(
+                        dni,
+                        hotel.getId(),
+                        entrada,
+                        salida,
+                        personas,
+                        seleccionadas
+                );
+            }
+
             limpiarFormulario();
             listarReservas();
 
             lblFormulario.setText(String.format(
                     Locale.forLanguageTag("es-ES"),
-                    "Reserva %d creada correctamente. Importe: %.2f",
-                    creada.getId(),
-                    creada.getImporte()
+                    "Reserva %d %s correctamente. Importe: %.2f",
+                    guardada.getId(),
+                    modificando ? "modificada" : "creada",
+                    guardada.getImporte()
             ));
 
         } catch (NumberFormatException e) {
@@ -391,11 +426,89 @@ public class ReservasVista {
 
         } catch (Exception e) {
             lblFormulario.setText(
-                    "No se ha completado la creación: " + e.getMessage()
+                    "No se ha completado  el guardado: " + e.getMessage()
             );
 
         } finally {
             btnCrear.setDisable(false);
+        }
+    }
+
+    @FXML
+    /**
+     * Prepara la modificación de la reserva
+     */
+    private void prepararModificacion() {
+        Reserva seleccionada =
+                tablaReservas.getSelectionModel().getSelectedItem();
+
+        if (seleccionada == null) {
+            lblMensaje.setText("Selecciona una reserva del listado.");
+            return;
+        }
+
+        try {
+            // Recuperamos los datos actuales desde la base de datos.
+            Reserva reserva = reservaController.buscarReservaPorId(
+                    seleccionada.getId()
+            );
+
+            if (reserva.getEstado() != EstadoReserva.CONFIRMADA) {
+                lblMensaje.setText(
+                        "Solo se pueden modificar reservas CONFIRMADA."
+                );
+                return;
+            }
+
+            // Excluimos esta reserva de los conflictos de ocupación.
+            Lista<Habitacion> disponibles =
+                    habitacionController.buscarDisponiblesPorHotel(
+                            reserva.getHotel().getId(),
+                            reserva.getFechaEntrada(),
+                            reserva.getFechaSalida(),
+                            reserva.getId()
+                    );
+
+            // Solo sustituimos el formulario tras recuperar los datos.
+            limpiarFormulario();
+
+            idReservaEdicion = reserva.getId();
+
+            txtDni.setText(reserva.getCliente().getDni());
+            cmbHotel.setValue(reserva.getHotel());
+            dpEntrada.setValue(reserva.getFechaEntrada());
+            dpSalida.setValue(reserva.getFechaSalida());
+            txtPersonas.setText(
+                    Integer.toString(reserva.getNumPersonas())
+            );
+
+            // La P4 mantiene el cliente y el hotel originales.
+            txtDni.setDisable(true);
+            cmbHotel.setDisable(true);
+
+            // Se carga después de las fechas porque sus listeners
+            // vacían los resultados cuando cambia el intervalo.
+            tablaDisponibles.getItems().setAll(
+                    disponibles.getArrayList()
+            );
+
+            preseleccionarHabitaciones(reserva.getHabitaciones());
+
+            btnCrear.setText("Guardar cambios");
+            tabFormulario.setText("Modificar #" + reserva.getId());
+
+            lblFormulario.setText(
+                    "Editando la reserva " + reserva.getId()
+                            + ". Puedes cambiar fechas, personas y habitaciones."
+            );
+
+            lblMensaje.setText("");
+            pestanas.getSelectionModel().select(tabFormulario);
+
+        } catch (Exception e) {
+            lblMensaje.setText(
+                    "No se ha podido abrir la reserva: " + e.getMessage()
+            );
         }
     }
 
@@ -436,9 +549,18 @@ public class ReservasVista {
 
     @FXML
     /**
-     * Limpia el formulario existente
+     * Limpia el formulario existente saliendo del modo edición
      */
     private void limpiarFormulario() {
+        // Volvemos al modo creación
+        idReservaEdicion = null;
+
+        txtDni.setDisable(false);
+        cmbHotel.setDisable(false);
+
+        btnCrear.setText("Crear reserva");
+        tabFormulario.setText("Formulario");
+
         txtDni.clear();
         txtPersonas.clear();
 
@@ -450,5 +572,28 @@ public class ReservasVista {
         tablaDisponibles.getItems().clear();
 
         lblFormulario.setText("");
+    }
+
+    /**
+     * Selecciona las habitaciones que se quieren reservar
+     * @param habitacionesReservadas
+     */
+    private void preseleccionarHabitaciones(
+            Lista<Habitacion> habitacionesReservadas) {
+
+        tablaDisponibles.getSelectionModel().clearSelection();
+
+        for (int i = 0; i < tablaDisponibles.getItems().size(); i++) {
+            Habitacion disponible = tablaDisponibles.getItems().get(i);
+
+            for (Habitacion reservada
+                    : habitacionesReservadas.getArrayList()) {
+
+                if (disponible.getId() == reservada.getId()) {
+                    tablaDisponibles.getSelectionModel().select(i);
+                    break;
+                }
+            }
+        }
     }
 }

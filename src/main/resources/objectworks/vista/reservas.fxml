@@ -14,7 +14,12 @@
             <Tab fx:id="tabListado" text="Listado">
                 <content>
                     <VBox spacing="10">
-                        <Button text="Actualizar" onAction="#listarReservas"/>
+                        <HBox spacing="10">
+                            <Button text="Actualizar" onAction="#listarReservas"/>
+
+                            <Button text="Modificar seleccionada"
+                                    onAction="#prepararModificacion"/>
+                        </HBox>
 
                         <TableView fx:id="tablaReservas" prefHeight="350" VBox.vgrow="ALWAYS">
                             <columns>
@@ -100,9 +105,9 @@
                         <HBox spacing="10">
                             <Button fx:id="btnCrear"
                                     text="Crear reserva"
-                                    onAction="#crearReserva"/>
+                                    onAction="#guardarReserva"/>
 
-                            <Button text="Limpiar formulario"
+                            <Button text="Limpiar / Nueva reserva"
                                     onAction="#limpiarFormulario"/>
                         </HBox>
 
