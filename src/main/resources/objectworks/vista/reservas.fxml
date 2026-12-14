@@ -19,6 +19,10 @@
 
                             <Button text="Modificar seleccionada"
                                     onAction="#prepararModificacion"/>
+
+                            <Button text="Cancelar seleccionada"
+                                    onAction="#cancelarReserva"/>
+
                         </HBox>
 
                         <TableView fx:id="tablaReservas" prefHeight="350" VBox.vgrow="ALWAYS">

@@ -512,6 +512,77 @@ public class ReservasVista {
         }
     }
 
+    @FXML
+    /**
+     * Cancela una reserva
+     */
+    private void cancelarReserva() {
+        Reserva seleccionada =
+                tablaReservas.getSelectionModel().getSelectedItem();
+
+        if (seleccionada == null) {
+            lblMensaje.setText("Selecciona una reserva del listado.");
+            return;
+        }
+
+        try {
+            // Recuperamos su estado actual desde la base de datos.
+            Reserva reserva = reservaController.buscarReservaPorId(
+                    seleccionada.getId()
+            );
+
+            if (reserva.getEstado() != EstadoReserva.CONFIRMADA) {
+                lblMensaje.setText(
+                        "Solo se pueden cancelar reservas CONFIRMADA."
+                );
+                return;
+            }
+
+            Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+            confirmacion.initOwner(tablaReservas.getScene().getWindow());
+            confirmacion.setTitle("Cancelar reserva");
+            confirmacion.setHeaderText(
+                    "¿Quieres cancelar la reserva " + reserva.getId() + "?"
+            );
+
+            confirmacion.setContentText(
+                    "Cliente: " + reserva.getCliente().getDni()
+                            + "\nHotel: " + reserva.getHotel().getNombre()
+                            + "\nEntrada: " + reserva.getFechaEntrada()
+                            + "\nSalida: " + reserva.getFechaSalida()
+                            + "\n\nSe conservará en el historial con estado CANCELADA."
+            );
+
+            ButtonType respuesta =
+                    confirmacion.showAndWait().orElse(ButtonType.CANCEL);
+
+            if (respuesta != ButtonType.OK) {
+                lblMensaje.setText("Se ha mantenido la reserva sin cambios.");
+                return;
+            }
+
+            reservaController.cancelarReserva(reserva.getId());
+
+            // Si esta reserva estaba abierta en el formulario,
+            // descartamos su edición porque ya está cancelada.
+            if (idReservaEdicion != null
+                    && idReservaEdicion.intValue() == reserva.getId()) {
+                limpiarFormulario();
+            }
+
+            listarReservas();
+
+            lblMensaje.setText(
+                    "Reserva " + reserva.getId() + " cancelada correctamente."
+            );
+
+        } catch (Exception e) {
+            lblMensaje.setText(
+                    "No se ha completado la cancelación: " + e.getMessage()
+            );
+        }
+    }
+
 
     // ===== METOD0S AUXILIARES =====
 
