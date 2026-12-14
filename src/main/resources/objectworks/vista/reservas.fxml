@@ -1,8 +1,126 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="objectworks.vista.fx.ReservasVista" spacing="8" alignment="CENTER">
-    <Label text="Reservas (pendiente)"/>
+    <Label text="Gestión de reservas"/>
+
+    <TabPane fx:id="pestanas" tabClosingPolicy="UNAVAILABLE"
+             VBox.vgrow="ALWAYS">
+
+        <tabs>
+            <Tab fx:id="tabListado" text="Listado">
+                <content>
+                    <VBox spacing="10">
+                        <HBox spacing="10">
+                            <Button text="Actualizar" onAction="#listarReservas"/>
+
+                            <Button text="Modificar seleccionada"
+                                    onAction="#prepararModificacion"/>
+
+                            <Button text="Cancelar seleccionada"
+                                    onAction="#cancelarReserva"/>
+
+                        </HBox>
+
+                        <TableView fx:id="tablaReservas" prefHeight="350" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                                <TableColumn fx:id="colCliente" text="DNI cliente" prefWidth="110"/>
+                                <TableColumn fx:id="colHotel" text="Hotel" prefWidth="140"/>
+                                <TableColumn fx:id="colEntrada" text="Entrada" prefWidth="100"/>
+                                <TableColumn fx:id="colSalida" text="Salida" prefWidth="100"/>
+                                <TableColumn fx:id="colPersonas" text="Personas" prefWidth="75"/>
+                                <TableColumn fx:id="colImporte" text="Importe" prefWidth="90"/>
+                                <TableColumn fx:id="colEstado" text="Estado" prefWidth="115"/>
+                            </columns>
+                        </TableView>
+
+                        <Label fx:id="lblMensaje" wrapText="true"/>
+                    </VBox>
+                </content>
+            </Tab>
+
+            <Tab fx:id="tabFormulario" text="Formulario">
+                <content>
+                    <VBox spacing="10">
+                        <padding>
+                            <Insets top="12" right="12" bottom="12" left="12"/>
+                        </padding>
+
+                        <Label text="Datos de la reserva"/>
+
+                        <GridPane hgap="10" vgap="10">
+
+                            <Label text="DNI cliente:"
+                                   GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+
+                            <TextField fx:id="txtDni" prefWidth="160"
+                                       GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                            <Label text="Hotel:"
+                                   GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+
+                            <ComboBox fx:id="cmbHotel" prefWidth="240"
+                                      promptText="Selecciona un hotel"
+                                      GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+                            <Label text="Entrada:"
+                                   GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+
+                            <DatePicker fx:id="dpEntrada" prefWidth="160"
+                                        GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                            <Label text="Salida:"
+                                   GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+
+                            <DatePicker fx:id="dpSalida" prefWidth="160"
+                                        GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+
+                            <Label text="Personas:"
+                                   GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+
+                            <TextField fx:id="txtPersonas" prefWidth="80"
+                                       GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                        </GridPane>
+
+                        <Button text="Buscar habitaciones disponibles"
+                                onAction="#buscarDisponibles"/>
+
+                        <Label text="Selecciona una o varias habitaciones con Ctrl + clic."
+                               wrapText="true"/>
+
+                        <TableView fx:id="tablaDisponibles" prefHeight="180"
+                                   VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colHabNumero"
+                                             text="Número" prefWidth="100"/>
+                                <TableColumn fx:id="colHabCategoria"
+                                             text="Categoría" prefWidth="130"/>
+                                <TableColumn fx:id="colHabCapacidad"
+                                             text="Capacidad" prefWidth="100"/>
+                                <TableColumn fx:id="colHabPrecio"
+                                             text="Precio/noche" prefWidth="120"/>
+                            </columns>
+                        </TableView>
+
+                        <HBox spacing="10">
+                            <Button fx:id="btnCrear"
+                                    text="Crear reserva"
+                                    onAction="#guardarReserva"/>
+
+                            <Button text="Limpiar / Nueva reserva"
+                                    onAction="#limpiarFormulario"/>
+                        </HBox>
+
+                        <Label fx:id="lblFormulario" wrapText="true"/>
+                    </VBox>
+                </content>
+            </Tab>
+        </tabs>
+
+    </TabPane>
+
 </VBox>
