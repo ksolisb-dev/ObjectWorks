@@ -1,5 +1,6 @@
 package objectworks.controlador;
 
+import objectworks.modelo.Hotel;
 import objectworks.modelo.Lista;
 import objectworks.modelo.Reserva;
 import objectworks.modelo.dao.ClienteDAO;
@@ -25,6 +26,10 @@ public class ConsultasController {
         this.reservaDAO = factory.getReservaDAO();
         this.hotelDAO = factory.getHotelDAO();
         this.clienteDAO = factory.getClienteDAO();
+    }
+
+    public Lista<Hotel> listarHoteles() throws DAOException {
+        return hotelDAO.listarTodos();
     }
 
     public Lista<Reserva> listarTodasLasReservas() throws DAOException {

@@ -1,8 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="objectworks.vista.fx.ConsultasVista" spacing="8" alignment="CENTER">
-    <Label text="Consultas (pendiente)"/>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="objectworks.vista.fx.ConsultasVista" spacing="10">
+    <padding>
+        <Insets top="12" right="12" bottom="12" left="12"/>
+    </padding>
+
+    <Label text="Consulta de reservas"/>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Buscar por:"/>
+        <ComboBox fx:id="cmbTipo" prefWidth="160"/>
+        <TextField fx:id="txtDni" promptText="DNI del cliente" prefWidth="160" onAction="#buscar"/>
+        <ComboBox fx:id="cmbHotel" promptText="Selecciona un hotel" prefWidth="240"/>
+        <DatePicker fx:id="dpFecha" promptText="Fecha" prefWidth="160"/>
+        <ComboBox fx:id="cmbEstado" promptText="Estado" prefWidth="160"/>
+        <Button text="Buscar" defaultButton="true" onAction="#buscar"/>
+        <Button text="Mostrar todas" onAction="#mostrarTodas"/>
+    </HBox>
+
+    <TableView fx:id="tablaResultados" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colId" text="ID" prefWidth="45"/>
+            <TableColumn fx:id="colCliente" text="Cliente" prefWidth="160"/>
+            <TableColumn fx:id="colHotel" text="Hotel" prefWidth="130"/>
+            <TableColumn fx:id="colHabitaciones" text="Habitaciones" prefWidth="100"/>
+            <TableColumn fx:id="colEntrada" text="Entrada" prefWidth="90"/>
+            <TableColumn fx:id="colSalida" text="Salida" prefWidth="90"/>
+            <TableColumn fx:id="colPersonas" text="Personas" prefWidth="70"/>
+            <TableColumn fx:id="colImporte" text="Importe" prefWidth="85"/>
+            <TableColumn fx:id="colEstado" text="Estado" prefWidth="100"/>
+        </columns>
+    </TableView>
+
+    <Label fx:id="lblMensaje" wrapText="true"/>
 </VBox>
